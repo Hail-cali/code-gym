@@ -2,8 +2,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import Workspace from "./Workspace";
 import { usePractice } from "./usePractice";
-import Catalog from "./Catalog";
-import { categories, difficulties } from "./catalog";
+import ChallengeCatalog from "./ChallengeCatalog.jsx";
+import { categories, difficulties } from "./catalog.js";
 
 function App() {
   const {
@@ -36,7 +36,7 @@ function App() {
         </div>
       </header>
       <main>
-        <Catalog {...catalog} />
+        <ChallengeCatalog {...catalog} />
         <section className="problem">
           {error && (
             <p role="alert" className="error">
