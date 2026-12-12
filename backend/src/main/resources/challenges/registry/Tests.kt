@@ -5,13 +5,3 @@ fun main() = suite(
     "Unknown" to { check(runCatching { Registry(emptyList()).dispatch("x", "") }.exceptionOrNull() is IllegalArgumentException) },
     "Exception propagation" to { val e = IllegalStateException(); check(runCatching { Registry(listOf(handler("x") { throw e })).dispatch("x", "") }.exceptionOrNull() === e) }
 )
-
-fun suite(vararg cases: Pair<String, () -> Unit>) {
-    var failed = 0
-    for ((name, test) in cases) {
-        try { test(); println("PASS  $name") }
-        catch (e: Throwable) { failed++; println("FAIL  $name: ${e.message ?: e.javaClass.simpleName}") }
-    }
-    println("${cases.size - failed}/${cases.size} passed")
-    if (failed > 0) kotlin.system.exitProcess(1)
-}

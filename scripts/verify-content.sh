@@ -10,7 +10,7 @@ for mode in Solution Starter; do
     id="$(basename "$exercise")"
     pkg="verify.${id//-/_}"
     { echo "package $pkg"; cat "$exercise/$mode.kt"; } > "$tmp/$mode/${id}_Submission.kt"
-    { echo '@file:JvmName("ExerciseTests")'; echo "package $pkg"; cat "$exercise/Tests.kt"; } > "$tmp/$mode/${id}_Tests.kt"
+    { echo '@file:JvmName("ExerciseTests")'; echo "package $pkg"; cat "$exercise/Tests.kt"; echo; cat "$root/backend/src/main/resources/challenges/Suite.kt"; } > "$tmp/$mode/${id}_Tests.kt"
   done
   kotlinc "$tmp/$mode/"*.kt -include-runtime -d "$tmp/$mode.jar"
   for exercise in "$root"/backend/src/main/resources/challenges/*/; do
