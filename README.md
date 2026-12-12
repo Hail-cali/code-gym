@@ -2,12 +2,14 @@
 
 A local-first web coding gym for Kotlin backend engineers. Practice design patterns in short exercises, run real Kotlin code, and compare your implementation to a reference solution.
 
-## v0.1
+## Practice catalogue
 
 - React + Monaco Editor; challenge list, starter code, draft persistence, reset, tests and solutions.
 - Kotlin / Spring Boot REST API; challenge metadata and source files are classpath resources.
 - A local Docker runner compiles submissions and executes independent Kotlin checks. Each run has its own temporary workspace, 60 s timeout, a one-run concurrency limit, bounded output, and container resource restrictions.
-- Five exercises: Strategy, Decorator, Pipeline / Railway, Registry, Ports & Adapters.
+- Design patterns (PATTERN): Strategy, Decorator, Pipeline / Railway, Registry, Ports & Adapters.
+- System design (SYSTEM_DESIGN): Cache Aside (BEGINNER), Idempotency (INTERMEDIATE), Circuit Breaker (ADVANCED). Exercises model sequential requests in one process. Read the solution notes for distributed-system trade-offs.
+- Filter by category and difficulty. Next exercise cycles through unfinished items in the filtered list. Test filtering with `node --test frontend/test/*.js`.
 - No login, database, external compiler API, or public hosting. Completion means a previous run passed, not that the current draft passes.
 
 ## Local setup (macOS/Linux)
@@ -79,7 +81,7 @@ This is a personal, trusted-user MVP, not a public online judge. Docker provides
 
 ## 연습 문제 추가
 
-1. `backend/src/main/resources/challenges/index.json`에 고유한 소문자 ID, 패턴, 제목, 예상 시간, 설명, 조건, 힌트와 해설을 추가합니다.
+1. `backend/src/main/resources/challenges/index.json`에 고유한 소문자 ID, category (PATTERN 또는 SYSTEM_DESIGN), difficulty (BEGINNER, INTERMEDIATE, ADVANCED), 패턴, 제목, 예상 시간, 설명, 조건, 힌트와 해설을 추가합니다.
 2. 같은 이름의 폴더에 시작 코드와 참고 풀이를 작성합니다. 둘의 공개 인터페이스는 같아야 합니다.
 3. `Tests.kt`에서 `fun main() = suite("동작 이름" to { check(...) })` 형태로 성공, 예외, 확장 시나리오를 검증합니다. 공통 채점 함수는 상위 폴더의 `Suite.kt`에서 자동으로 합쳐집니다.
 4. `bash scripts/verify-content.sh`로 참고 풀이 통과와 시작 코드 실패를 확인하고 백엔드를 다시 시작합니다. 화면은 목록에서 자동 생성됩니다.

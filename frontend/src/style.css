@@ -253,3 +253,43 @@ summary {
     width: 52px;
   }
 }
+.filters {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.filters select {
+  padding: 8px;
+  color: #e4e7ee;
+  background: #222630;
+  border: 1px solid #3a414e;
+  border-radius: 6px;
+  min-width: 0;
+}
+.choices {
+  max-height: calc(100vh - 190px);
+  overflow: auto;
+}
+.choices button {
+  margin: 3px 0;
+  padding: 9px;
+}
+.problem small + h3 {
+  margin: 18px 0 0;
+  color: #bac4d4;
+}
+@media (max-width: 950px) {
+  nav {
+    display: block;
+    padding: 10px;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+  }
+  .choices {
+    display: flex;
+    gap: 4px;
+    overflow: auto;
+  }
+}
