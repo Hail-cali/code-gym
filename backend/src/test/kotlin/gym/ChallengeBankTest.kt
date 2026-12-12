@@ -24,6 +24,11 @@ class ChallengeBankTest {
         assertThrows(UnknownChallenge::class.java) { bank.tests("../unknown") }
     }
 
+    @Test fun systemDesignCoversEveryDifficulty() {
+        val levels = bank.challenges.filter { it.category == Category.SYSTEM_DESIGN }
+            .map { it.difficulty }.toSet()
+        assertEquals(Difficulty.entries.toSet(), levels)
+    }
 
     @Test fun limitsUtf8BytesBeforeInvokingRunner() {
         val controller = ChallengeController(bank) { source, tests ->

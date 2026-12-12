@@ -82,5 +82,56 @@
     "hint": "금액 검증은 외부 호출 전에 끝내고, 잔액 계산은 포트 구현에 맡겨 보세요.",
     "category": "PATTERN",
     "difficulty": "BEGINNER"
+  },
+  {
+    "id": "cache-aside",
+    "title": "Product Lookup",
+    "pattern": "Cache Aside",
+    "difficulty": "BEGINNER",
+    "category": "SYSTEM_DESIGN",
+    "minutes": 10,
+    "description": "조회가 잦은 상품 이름을 메모리에 캐싱해 원본 저장소의 부하를 줄이세요.",
+    "requirements": [
+      "캐시에 값이 있으면 즉시 반환",
+      "없으면 load를 한 번 호출하고 null이 아닌 값만 저장",
+      "조회 예외는 그대로 전달하고 다음 요청에서 재시도"
+    ],
+    "hint": "캐시에서 바로 반환할 때와 원본에서 가져온 값을 저장할 때를 구분하세요.",
+    "notes": "읽는 시점에 필요한 데이터만 채웁니다. 실서비스에서는 오래된 값을 언제 버릴지, 만료 시 동시 조회가 몰리는 문제를 어떻게 줄일지 결정해야 합니다."
+  },
+  {
+    "id": "idempotency",
+    "title": "Payment Retry",
+    "pattern": "Idempotency",
+    "difficulty": "INTERMEDIATE",
+    "category": "SYSTEM_DESIGN",
+    "minutes": 20,
+    "description": "결제 응답이 유실돼 같은 요청이 다시 들어옵니다. 단일 프로세스에서 순차 요청의 중복 청구를 막으세요.",
+    "requirements": [
+      "같은 키와 금액은 최초 성공 영수증 반환",
+      "성공한 키에 다른 금액을 보내면 청구 전에 IllegalArgumentException",
+      "청구 예외는 전파하고 실패한 키는 재시도 허용",
+      "서로 다른 키는 독립적으로 처리"
+    ],
+    "hint": "영수증과 함께 어떤 요청 정보를 저장해야 충돌을 판별할 수 있을까요?",
+    "notes": "성공 후에만 결과를 기록합니다. 청구 직후 프로세스가 종료되면 메모리만으로는 중복을 막을 수 없습니다. 실제 결제에서는 결제사에도 같은 키를 전달하고 저장소의 고유 제약과 복구 절차를 함께 설계합니다."
+  },
+  {
+    "id": "circuit-breaker",
+    "title": "Dependency Recovery",
+    "pattern": "Circuit Breaker",
+    "difficulty": "ADVANCED",
+    "category": "SYSTEM_DESIGN",
+    "minutes": 30,
+    "description": "장애가 난 외부 서비스에 반복 호출이 몰리지 않도록 차단기를 구현하세요. 호출은 순차적이고 now는 단조 증가하는 밀리초 시계입니다.",
+    "requirements": [
+      "threshold와 cooldownMs는 양수만 허용",
+      "연속 Exception이 임계치에 도달하면 마지막 실패 시점부터 차단하고 원래 예외 전파",
+      "차단 중 요청은 실행 없이 IllegalStateException 발생",
+      "대기 시간 이상 경과하면 시험 호출 허용, 실패 시 즉시 다시 차단",
+      "모든 성공은 실패 횟수와 차단 상태 초기화"
+    ],
+    "hint": "마지막 실패 시각을 기록하세요. 거절된 호출은 실패 횟수나 시각을 바꾸면 안 됩니다.",
+    "notes": "시계를 주입하면 대기 없이 경계값을 검증할 수 있습니다. 여러 스레드가 동시에 시험 호출을 시작하지 않도록 실제 서비스에서는 상태 전이를 원자적으로 처리하고 호출 자체에도 타임아웃을 설정합니다."
   }
 ]
