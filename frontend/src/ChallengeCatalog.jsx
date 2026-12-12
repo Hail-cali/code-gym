@@ -1,5 +1,5 @@
 import React from "react";
-import { categories, difficulties } from "./catalog";
+import { categories, difficulties } from "./catalog.js";
 
 function Filter({ label, options, value, change, busy }) {
   return (
@@ -19,7 +19,7 @@ function Filter({ label, options, value, change, busy }) {
   );
 }
 
-export default function Catalog({
+export default function ChallengeCatalog({
   items,
   filters,
   change,

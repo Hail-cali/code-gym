@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { filterChallenges, nextChallenge } from "./catalog";
+import { filterChallenges, nextChallenge } from "./catalog.js";
 async function api(path, options) {
   const response = await fetch("/api/challenges" + path, options);
   if (!response.ok) throw new Error(`API error (${response.status})`);
