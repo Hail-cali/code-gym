@@ -10,13 +10,12 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
-data class RunResult(val status: String, val output: String)
 
 /** Local, trusted-user MVP only. Never expose this service to the public internet. */
 @Service
-class DockerRunner {
+class DockerRunner : SubmissionRunner {
     private val slots = Semaphore(1)
-    fun run(source: String, tests: String): RunResult {
+    override fun run(source: String, tests: String): RunResult {
         if (!slots.tryAcquire()) throw ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Runner busy")
         var dir: java.nio.file.Path? = null
         var process: Process? = null
