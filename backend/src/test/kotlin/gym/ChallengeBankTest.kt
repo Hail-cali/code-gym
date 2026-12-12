@@ -14,14 +14,27 @@ class ChallengeBankTest {
         assertEquals(ids.size, ids.toSet().size)
         for (id in ids) {
             assertTrue(id.matches(Regex("[a-z][a-z0-9-]*")))
-            assertNotEquals(bank.read(id, "Starter.kt"), bank.read(id, "Solution.kt"))
+            assertNotEquals(bank.exercise(id).starter, bank.solution(id).source)
             assertTrue(bank.tests(id).contains("fun main("))
             assertEquals(1, Regex("fun suite\\(").findAll(bank.tests(id)).count())
         }
     }
 
     @Test fun rejectsUnknownExercisesBeforeReadingResources() {
-        val error = assertThrows(ResponseStatusException::class.java) { bank.tests("../unknown") }
-        assertEquals(404, error.statusCode.value())
+        assertThrows(UnknownChallenge::class.java) { bank.tests("../unknown") }
+    }
+
+
+    @Test fun limitsUtf8BytesBeforeInvokingRunner() {
+        val controller = ChallengeController(bank) { source, tests ->
+            assertEquals(bank.tests("strategy"), tests)
+            RunResult("PASSED", source)
+        }
+        val limit = "한".repeat(10922) + "ab"
+        assertEquals(limit, controller.run("strategy", Submission(limit)).output)
+        val error = assertThrows(ResponseStatusException::class.java) {
+            controller.run("strategy", Submission(limit + "x"))
+        }
+        assertEquals(413, error.statusCode.value())
     }
 }
