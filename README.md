@@ -2,6 +2,20 @@
 
 A local-first web coding gym for Kotlin backend engineers. Practice design patterns in short exercises, run real Kotlin code, and compare your implementation to a reference solution.
 
+## 로컬 실행 (macOS / Linux)
+
+JDK 21과 Node.js 22 이상(npm 포함), curl, Docker Desktop 또는 로컬 Docker Engine이 필요합니다.
+Docker를 켜고 저장소 루트에서 실행하세요. Gradle은 포함된 Wrapper가 설치합니다.
+
+```bash
+./start.sh
+```
+
+첫 실행은 의존성과 채점 이미지를 내려받습니다. 빌드가 끝나면 브라우저에서 http://127.0.0.1:8090 이 열립니다.
+서버와 화면은 같은 포트를 사용합니다. 종료는 Ctrl+C, 포트 변경은 `PORT=9090 ./start.sh`,
+브라우저 자동 실행 생략은 `OPEN_BROWSER=0 ./start.sh`입니다. 소스 수정 후 재실행하거나 아래 개발 서버를 사용하세요.
+개인 학습용이므로 신뢰하는 코드만 실행하고 서버를 외부에 공개하지 마세요.
+
 ## Practice catalogue
 
 - React + Monaco Editor; challenge list, starter code, draft persistence, reset, tests and solutions.
@@ -12,9 +26,9 @@ A local-first web coding gym for Kotlin backend engineers. Practice design patte
 - Filter by category and difficulty. Next exercise cycles through unfinished items in the filtered list. Test filtering with `node --test frontend/test/*.js`.
 - No login, database, external compiler API, or public hosting. Completion means a previous run passed, not that the current draft passes.
 
-## Local setup (macOS/Linux)
+## Development servers (macOS/Linux)
 
-Prerequisites: JDK 21, Gradle 8.14.x (e.g. 8.14.3, install via SDKMAN or official Gradle distribution), Node 22/npm, and Docker Desktop or a local Docker Engine. On macOS start Docker Desktop first. The development servers bind to loopback only. Do not expose either server publicly.
+Prerequisites: JDK 21, Node 22/npm, and Docker Desktop or a local Docker Engine. On macOS start Docker Desktop first. The development servers bind to loopback only. Do not expose either server publicly.
 
 From the repository root:
 
@@ -30,7 +44,7 @@ Terminal 1:
 
 ```bash
 cd backend
-gradle bootRun
+./gradlew bootRun
 ```
 
 Terminal 2:
@@ -60,7 +74,7 @@ With `kotlinc` available locally:
 ./scripts/verify-content.sh
 ```
 
-The script checks reference implementations pass and incomplete starters exit nonzero. It does not exercise Docker, HTTP, or the browser. For full verification also execute `gradle -p backend test`, `npm --prefix frontend run build`, build the runner image, and run the smoke tests above. The backend tests check the catalogue and resource lookup. Verify grading through the API separately.
+The script checks reference implementations pass and incomplete starters exit nonzero. It does not exercise Docker, HTTP, or the browser. For full verification also execute `./backend/gradlew -p backend test`, `npm --prefix frontend run build`, build the runner image, and run the smoke tests above. The backend tests check the catalogue and resource lookup. Verify grading through the API separately.
 
 ## Structure
 
