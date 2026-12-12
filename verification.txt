@@ -1,0 +1,75 @@
+=== Solution / decorator ===
+PASS  Delegate exactly once
+PASS  Failure propagation
+PASS  Composable
+3/3 passed
+=== Solution / hexagonal ===
+PASS  Port delegation and balance
+PASS  Invalid amount
+PASS  Port failure
+3/3 passed
+=== Solution / pipeline ===
+PASS  Transform value
+PASS  Short circuit
+PASS  Drop in middle
+3/3 passed
+=== Solution / registry ===
+PASS  Dispatch
+PASS  Duplicate
+PASS  Unknown
+PASS  Exception propagation
+4/4 passed
+=== Solution / strategy ===
+PASS  CPC score
+PASS  CPM score
+PASS  Unknown type
+PASS  New strategy
+4/4 passed
+/tmp/tmp.HyXpgQ98oN/Starter/hexagonal_Submission.kt:4:16: warning: parameter 'userId' is never used
+    fun credit(userId: String, amount: Long): Long = TODO()
+               ^
+/tmp/tmp.HyXpgQ98oN/Starter/hexagonal_Submission.kt:4:32: warning: parameter 'amount' is never used
+    fun credit(userId: String, amount: Long): Long = TODO()
+                               ^
+/tmp/tmp.HyXpgQ98oN/Starter/pipeline_Submission.kt:6:27: warning: parameter 'next' is never used
+fun <T,R> Outcome<T>.then(next: (T) -> Outcome<R>): Outcome<R> = TODO()
+                          ^
+/tmp/tmp.HyXpgQ98oN/Starter/registry_Submission.kt:3:16: warning: parameter 'handlers' is never used
+class Registry(handlers: List<Handler>) {
+               ^
+/tmp/tmp.HyXpgQ98oN/Starter/registry_Submission.kt:4:18: warning: parameter 'type' is never used
+    fun dispatch(type: String, payload: String): String = TODO()
+                 ^
+/tmp/tmp.HyXpgQ98oN/Starter/registry_Submission.kt:4:32: warning: parameter 'payload' is never used
+    fun dispatch(type: String, payload: String): String = TODO()
+                               ^
+/tmp/tmp.HyXpgQ98oN/Starter/strategy_Submission.kt:5:15: warning: parameter 'ad' is never used
+    fun score(ad: Ad): Double = TODO()
+              ^
+=== Starter / decorator ===
+FAIL  Delegate exactly once: An operation is not implemented.
+FAIL  Failure propagation: Check failed.
+FAIL  Composable: An operation is not implemented.
+0/3 passed
+=== Starter / hexagonal ===
+FAIL  Port delegation and balance: An operation is not implemented.
+FAIL  Invalid amount: Check failed.
+FAIL  Port failure: Check failed.
+0/3 passed
+=== Starter / pipeline ===
+FAIL  Transform value: An operation is not implemented.
+FAIL  Short circuit: An operation is not implemented.
+FAIL  Drop in middle: An operation is not implemented.
+0/3 passed
+=== Starter / registry ===
+FAIL  Dispatch: An operation is not implemented.
+FAIL  Duplicate: Check failed.
+FAIL  Unknown: Check failed.
+FAIL  Exception propagation: Check failed.
+0/4 passed
+=== Starter / strategy ===
+FAIL  CPC score: An operation is not implemented.
+FAIL  CPM score: An operation is not implemented.
+FAIL  Unknown type: Check failed.
+FAIL  New strategy: An operation is not implemented.
+0/4 passed

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "strategy",
+    "title": "Ad Ranking",
+    "pattern": "Strategy",
+    "minutes": 10,
+    "description": "광고 과금 유형별 점수를 계산하는 확장 가능한 랭킹 엔진을 구현하세요.",
+    "requirements": [
+      "CPC 점수는 bid × CTR",
+      "CPM 점수는 bid / 1000",
+      "미지원 타입은 IllegalArgumentException",
+      "새 전략을 엔진 수정 없이 등록"
+    ],
+    "notes": "전략을 생성자에서 주입하고 타입별로 조회합니다. 단순 분기만으로 충분한 경우 전략 객체를 남용하지 않습니다."
+  },
+  {
+    "id": "decorator",
+    "title": "Notification Metrics",
+    "pattern": "Decorator",
+    "minutes": 10,
+    "description": "기존 알림 발송기의 동작을 변경하지 않고 성공 횟수를 기록하세요.",
+    "requirements": [
+      "성공한 전송만 기록",
+      "원래 발송기에 정확히 한 번 위임",
+      "예외는 호출자에게 전파"
+    ],
+    "notes": "Kotlin 인터페이스 합성으로 기능을 독립적으로 추가합니다. 계측 실패 정책은 별도 문제로 다룹니다."
+  },
+  {
+    "id": "pipeline",
+    "title": "Candidate Pipeline",
+    "pattern": "Pipeline / Railway",
+    "minutes": 10,
+    "description": "광고 후보 필터링 중 탈락한 요청에 대해 이후 단계를 실행하지 않는 파이프라인을 구현하세요.",
+    "requirements": [
+      "Alive 결과에 다음 단계 적용",
+      "Dropped 이유 유지",
+      "실패 후 다음 단계 실행 금지",
+      "타입 변환 지원"
+    ],
+    "notes": "sealed interface와 제네릭을 이용하면 성공/탈락 분기를 컴파일 시점에 표현할 수 있습니다. 예외 처리 정책은 명시적으로 별도 정의합니다."
+  },
+  {
+    "id": "registry",
+    "title": "Event Handler Registry",
+    "pattern": "Registry / Dependency Injection",
+    "minutes": 10,
+    "description": "이벤트 종류에 맞는 핸들러를 등록하고 라우팅하세요.",
+    "requirements": [
+      "종류별 핸들러 선택",
+      "중복 타입 등록 시 IllegalArgumentException",
+      "미등록 타입은 IllegalArgumentException",
+      "핸들러 예외 전파"
+    ],
+    "notes": "등록 시 중복을 검증하고 조회 시 명시적으로 오류를 처리합니다. Spring에서는 List<Handler>를 생성자 주입할 수 있습니다."
+  },
+  {
+    "id": "hexagonal",
+    "title": "Reward Settlement",
+    "pattern": "Ports & Adapters",
+    "minutes": 10,
+    "description": "외부 저장소와 분리된 리워드 적립 유스케이스를 구현하세요.",
+    "requirements": [
+      "양수만 허용",
+      "저장소 포트를 통해 적립",
+      "저장소가 반환한 잔액 반환",
+      "잘못된 금액은 저장소 미호출"
+    ],
+    "notes": "유스케이스는 인프라 구현 대신 포트에 의존합니다. 실제 분산 정산에서는 멱등 키와 트랜잭션을 추가해야 합니다. 이 문제는 포트 분리만 다룹니다."
+  }
+]
