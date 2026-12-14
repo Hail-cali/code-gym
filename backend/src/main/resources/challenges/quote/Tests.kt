@@ -1,4 +1,9 @@
 fun main() = suite(
+    "Preserve case and opaque payload across requests" to {
+        val reader = QuoteReader({ "raw:$it" }, { if (it == "raw:aBc") 7L else 0L })
+        check(reader.read("aBc").getOrThrow() == 7L)
+        check(reader.read("ABC").getOrThrow() == 0L)
+    },
     "Fetch and decode once" to {
         val events = mutableListOf<String>()
         val reader = QuoteReader({ events.add(it); "42" }, { events.add(it); it.toLong() })

@@ -4,6 +4,12 @@ private fun handler(key: String, fn: (String) -> String) = object : Handler {
 }
 
 fun main() = suite(
+    "Unknown key cannot fall back to a registered handler" to {
+        var calls = 0
+        val registry = Registry(listOf(handler("view") { calls++; it }))
+        val failure = runCatching { registry.dispatch("click", "42") }.exceptionOrNull()
+        check(failure is IllegalArgumentException && calls == 0)
+    },
     "Dispatch once from the registration snapshot" to {
         var calls = 0
         val handlers = mutableListOf(handler("click") { error("wrong handler") },

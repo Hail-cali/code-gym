@@ -11,9 +11,16 @@ PASS  Only consecutive failures count
 PASS  Cooldown and failed probe
 4/4 passed
 === Solution / decorator ===
-PASS  Record after each successful send
-PASS  Skip failed sends
-PASS  Nested decorators
+PASS  One request includes two waits and three attempts
+PASS  Capped backoff resets on each send and preserves last failure
+PASS  Permanent failure and broken metrics
+PASS  Final failure is recorded once
+PASS  Validate at composition and respect a single attempt
+5/5 passed
+=== Solution / filter-chain ===
+PASS  Nested order and response transformation
+PASS  Authentication replaces untrusted user or short circuits
+PASS  Empty chain and exception identity
 3/3 passed
 === Solution / hexagonal ===
 PASS  Service works with a fake port
@@ -26,29 +33,39 @@ PASS  Replay original receipt
 PASS  Reject conflicting payload before charge
 PASS  Retry after failure
 3/3 passed
+=== Solution / outbox ===
+PASS  Rollback then replay the order without duplicate events
+PASS  Stop at first failed publication and resume in order
+PASS  Lost acknowledgement allows redelivery with the same ID
+PASS  Reject invalid limits
+4/4 passed
 === Solution / pipeline ===
+PASS  Do not rewrite lookup results
 PASS  Transform across types
 PASS  Skip remaining stages
 PASS  Reserve with lookup result
 PASS  Keep reservation rejection
-4/4 passed
+5/5 passed
 === Solution / quote ===
+PASS  Preserve case and opaque payload across requests
 PASS  Fetch and decode once
 PASS  Skip decode on transport failure
 PASS  Preserve decoding exception
 PASS  Propagate errors from either stage
-4/4 passed
+5/5 passed
 === Solution / registry ===
+PASS  Unknown key cannot fall back to a registered handler
 PASS  Dispatch once from the registration snapshot
 PASS  Reject duplicate at registration
 PASS  Reject unknown type
 PASS  Propagate handler exception
-4/4 passed
+5/5 passed
 === Solution / strategy ===
-PASS  Revenue per impression
-PASS  First candidate wins a tie
-PASS  No candidates
-3/3 passed
+PASS  Different policies choose different winners
+PASS  Score each candidate once before deduplicating and limiting
+PASS  Stable ties across negative scores
+PASS  Validate before scoring
+4/4 passed
 === Starter / cache-aside ===
 FAIL  Reject invalid TTL: Check failed.
 FAIL  Fixed TTL starts after loading: An operation is not implemented.
@@ -62,9 +79,16 @@ FAIL  Only consecutive failures count: Check failed.
 FAIL  Cooldown and failed probe: Check failed.
 0/4 passed
 === Starter / decorator ===
-FAIL  Record after each successful send: An operation is not implemented.
-FAIL  Skip failed sends: Check failed.
-FAIL  Nested decorators: An operation is not implemented.
+FAIL  One request includes two waits and three attempts: An operation is not implemented.
+FAIL  Capped backoff resets on each send and preserves last failure: An operation is not implemented.
+FAIL  Permanent failure and broken metrics: An operation is not implemented.
+FAIL  Final failure is recorded once: An operation is not implemented.
+FAIL  Validate at composition and respect a single attempt: Check failed.
+0/5 passed
+=== Starter / filter-chain ===
+FAIL  Nested order and response transformation: An operation is not implemented.
+FAIL  Authentication replaces untrusted user or short circuits: An operation is not implemented.
+FAIL  Empty chain and exception identity: Check failed.
 0/3 passed
 === Starter / hexagonal ===
 FAIL  Service works with a fake port: An operation is not implemented.
@@ -77,26 +101,36 @@ FAIL  Replay original receipt: An operation is not implemented.
 FAIL  Reject conflicting payload before charge: An operation is not implemented.
 FAIL  Retry after failure: Check failed.
 0/3 passed
+=== Starter / outbox ===
+FAIL  Rollback then replay the order without duplicate events: Check failed.
+FAIL  Stop at first failed publication and resume in order: An operation is not implemented.
+FAIL  Lost acknowledgement allows redelivery with the same ID: An operation is not implemented.
+FAIL  Reject invalid limits: Check failed.
+0/4 passed
 === Starter / pipeline ===
+FAIL  Do not rewrite lookup results: An operation is not implemented.
 FAIL  Transform across types: An operation is not implemented.
 FAIL  Skip remaining stages: An operation is not implemented.
 FAIL  Reserve with lookup result: An operation is not implemented.
 FAIL  Keep reservation rejection: An operation is not implemented.
-0/4 passed
+0/5 passed
 === Starter / quote ===
+FAIL  Preserve case and opaque payload across requests: An operation is not implemented.
 FAIL  Fetch and decode once: An operation is not implemented.
 FAIL  Skip decode on transport failure: An operation is not implemented.
 FAIL  Preserve decoding exception: An operation is not implemented.
 FAIL  Propagate errors from either stage: Check failed.
-0/4 passed
+0/5 passed
 === Starter / registry ===
+FAIL  Unknown key cannot fall back to a registered handler: Check failed.
 FAIL  Dispatch once from the registration snapshot: An operation is not implemented.
 FAIL  Reject duplicate at registration: Check failed.
 FAIL  Reject unknown type: Check failed.
 FAIL  Propagate handler exception: Check failed.
-0/4 passed
+0/5 passed
 === Starter / strategy ===
-FAIL  Revenue per impression: An operation is not implemented.
-FAIL  First candidate wins a tie: An operation is not implemented.
-FAIL  No candidates: An operation is not implemented.
-0/3 passed
+FAIL  Different policies choose different winners: An operation is not implemented.
+FAIL  Score each candidate once before deduplicating and limiting: An operation is not implemented.
+FAIL  Stable ties across negative scores: An operation is not implemented.
+FAIL  Validate before scoring: An operation is not implemented.
+0/4 passed

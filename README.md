@@ -21,8 +21,8 @@ Docker를 켜고 저장소 루트에서 실행하세요. Gradle은 포함된 Wra
 - React + Monaco Editor; challenge list, starter code, draft persistence, reset, tests and solutions.
 - Kotlin / Spring Boot REST API; challenge metadata and source files are classpath resources.
 - A local Docker runner compiles submissions and executes independent Kotlin checks. Each run has its own temporary workspace, 60 s timeout, a one-run concurrency limit, bounded output, and container resource restrictions.
-- Design patterns (PATTERN): Strategy, Decorator, Registry, Ports & Adapters, Result Pipeline, Typed Pipeline.
-- System design (SYSTEM_DESIGN): Cache Aside (BEGINNER), Idempotency (INTERMEDIATE), Circuit Breaker (ADVANCED). Exercises model sequential requests in one process. Read the solution notes for distributed-system trade-offs.
+- Design patterns (PATTERN): Strategy, Decorator, Registry, Ports & Adapters, Result Pipeline, Typed Pipeline, Chain of Responsibility.
+- System design (SYSTEM_DESIGN): Cache Aside (BEGINNER), Idempotency (INTERMEDIATE), Circuit Breaker and Transactional Outbox (ADVANCED). Exercises model sequential requests in one process. Read the solution notes for distributed-system trade-offs.
 - Filter by category and difficulty. Next exercise cycles through unfinished items in the filtered list. Test filtering with `node --test frontend/test/*.js`.
 - No login, database, external compiler API, or public hosting. Completion means a previous run passed, not that the current draft passes.
 
@@ -68,12 +68,18 @@ Expected response status: `PASSED` with `4/4 passed` in output. Repeat with Star
 
 ## 손으로 익히는 연습 순서
 
-1. Strategy에서 같은 후보 목록에 두 점수 함수를 적용합니다. Decorator에서는 발송과 계측의 순서를 종이에 적고 중첩해 봅니다. [Kotlin 함수형 인터페이스 선택 기준](https://kotlinlang.org/docs/fun-interfaces.html)
+1. Strategy에서 같은 후보 목록에 두 점수 함수를 적용합니다. 중복 광고 두 개가 1위와 2위라면 언제 중복을 제거해야 할지 생각해 봅니다. [Kotlin 함수형 인터페이스 선택 기준](https://kotlinlang.org/docs/fun-interfaces.html)
 2. Registry에서 중복 등록을 검출하고 Ports & Adapters에서 외부 원장 형식을 바꿔 봅니다. [associateBy의 중복 키 처리](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/associate-by.html)
 3. 시세 파싱 실패와 광고 탈락을 각각 구현합니다. [runCatching](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/run-catching.html)이 잡는 예외 범위, [Result](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-result/)의 map과 mapCatching 차이, [sealed 타입과 when](https://kotlinlang.org/docs/sealed-classes.html)의 누락 검사에 주목하세요.
 4. 시스템 설계 문제는 먼저 시각, 요청, 예상 외부 호출 횟수, 다음 상태를 표로 적습니다. 만료 직전과 직후, 승인 후 응답 유실, 복구 시험 실패를 재현하세요. [Cache Aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/), [Circuit Breaker](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
 
 채점은 동작을 검사합니다. 풀이를 열기 전에 실패 시 실행되지 않아야 할 함수와 상태가 바뀌는 지점을 설명해 보세요.
+
+### 실무 패턴을 복습하는 세 가지 실험
+
+- [Spring Security 필터 체인](https://docs.spring.io/spring-security/reference/servlet/architecture.html)을 참고해 인증과 감사 필터 순서를 바꿉니다. 인증 실패도 감사 로그에 남기려면 어느 필터가 먼저 실행돼야 할까요?
+- [Resilience4j의 데코레이터](https://resilience4j.readme.io/docs/getting-started)와 [재시도 정책](https://resilience4j.readme.io/docs/retry)을 참고해 두 번 실패한 뒤 성공하는 전송을 재현합니다. 각 시도가 7ms라면 대기를 포함한 전체 시간과 시도별 시간을 따로 예측해 보세요.
+- [Transactional Outbox](https://microservices.io/patterns/data/transactional-outbox.html)에서 발행 직후 완료 기록을 실패시킵니다. 재발행할 때 같은 ID를 유지하는 이유와 소비자가 중복을 처리하는 방법을 설명해 보세요.
 
 ## Content verification
 
