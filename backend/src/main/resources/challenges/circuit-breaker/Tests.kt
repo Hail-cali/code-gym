@@ -10,6 +10,17 @@ private fun CircuitBreaker.expectBlocked() {
 }
 
 fun main() = suite(
+    "Only Exception counts and null is success" to {
+        var time = 0L
+        val breaker = CircuitBreaker(1, 5) { time }
+        val fatal = AssertionError()
+        check(runCatching { breaker.call { throw fatal } }.exceptionOrNull() === fatal)
+        breaker.failRequest()
+        breaker.expectBlocked()
+        time = 5
+        check(breaker.call<String?> { null } == null)
+        check(breaker.call { 1 } == 1)
+    },
     "Validate limits" to {
         for ((limit, delay) in listOf(0 to 1L, 1 to 0L, -1 to 1L, 1 to -1L)) {
             val result = runCatching { CircuitBreaker(limit, delay) { 0L } }

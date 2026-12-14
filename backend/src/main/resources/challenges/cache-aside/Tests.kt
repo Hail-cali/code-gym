@@ -1,28 +1,47 @@
 fun main() = suite(
-    "Hit skips storage" to {
-        val lookup = ProductLookup(mutableMapOf("1" to "shoe")) { error("Unexpected read") }
-        check(lookup.find("1") == "shoe")
+    "Reject invalid TTL" to {
+        for (ttl in listOf(0L, -1L)) {
+            check(runCatching { ProductLookup(ttl, { 0L }) { null } }.exceptionOrNull() is IllegalArgumentException)
+        }
     },
-    "Populate only the requested key" to {
-        val cache = mutableMapOf<String, String>()
-        var reads = 0
-        val lookup = ProductLookup(cache) { reads++; "item-$it" }
-        repeat(2) { check(lookup.find("a") == "item-a") }
-        check(cache["a"] == "item-a" && reads == 1)
-        check(lookup.find("b") == "item-b")
+    "Fixed TTL starts after loading" to {
+        var time = 0L
+        var calls = 0
+        val lookup = ProductLookup(10, { time }) {
+            time += 3
+            "v${++calls}"
+        }
+        check(lookup.find("a") == "v1")
+        time = 12
+        check(lookup.find("a") == "v1" && calls == 1)
+        time = 13
+        check(lookup.find("a") == "v2" && calls == 2)
     },
-    "Retry misses and failures" to {
+    "Invalidate only one key" to {
+        var calls = 0
+        val lookup = ProductLookup(10, { 0L }) { "$it-${++calls}" }
+        check(lookup.find("a") == "a-1")
+        check(lookup.find("b") == "b-2")
+        repeat(2) { lookup.invalidate("a") }
+        check(lookup.find("b") == "b-2")
+        check(lookup.find("a") == "a-3")
+    },
+    "No stale fallback or negative caching" to {
+        var time = 0L
         var reads = 0
         val failure = Exception()
-        val lookup = ProductLookup(mutableMapOf()) {
+        val lookup = ProductLookup(1, { time }) {
             when (++reads) {
-                1 -> throw failure
-                2 -> null
+                1 -> "old"
+                2 -> throw failure
+                3 -> null
                 else -> "new"
             }
         }
+        check(lookup.find("1") == "old")
+        time++
         check(runCatching { lookup.find("1") }.exceptionOrNull() === failure)
         check(lookup.find("1") == null)
-        check(lookup.find("1") == "new")
+        check(lookup.find("1") == "new" && reads == 4)
     }
 )

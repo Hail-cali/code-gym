@@ -1,4 +1,4 @@
-class PaymentService(private val charge: (Long) -> String) {
+class PaymentService(private val charge: (String, Long) -> String) {
     private data class Payment(val amount: Long, val receipt: String)
     private val completed = mutableMapOf<String, Payment>()
 
@@ -7,8 +7,8 @@ class PaymentService(private val charge: (Long) -> String) {
             require(payment.amount == amount) { "Conflicting payment amount" }
             return payment.receipt
         }
-        val receipt = charge(amount)
-        completed[key] = Payment(amount, receipt)
-        return receipt
+        return charge(key, amount).also { receipt ->
+            completed[key] = Payment(amount, receipt)
+        }
     }
 }

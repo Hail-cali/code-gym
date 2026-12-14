@@ -1,6 +1,15 @@
 fun main() = suite(
-    "CPC score" to { check(RankingEngine(defaultStrategies()).score(Ad("CPC", 100.0, .2)) == 20.0) },
-    "CPM score" to { check(RankingEngine(defaultStrategies()).score(Ad("CPM", 3000.0, .1)) == 3.0) },
-    "Unknown type" to { check(runCatching { RankingEngine(defaultStrategies()).score(Ad("X", 1.0, .1)) }.exceptionOrNull() is IllegalArgumentException) },
-    "New strategy" to { check(RankingEngine(mapOf("CPA" to RankingStrategy { 7.0 })).score(Ad("CPA", 1.0, .1)) == 7.0) }
+    "Revenue per impression" to {
+        val ads = listOf(Ad("a", 10.0, 0.1), Ad("b", 4.0, 0.5))
+        check(expectedRevenue(ads.last()) == 2.0)
+        check(RankingEngine(::expectedRevenue).winner(ads) == ads.last())
+        check(RankingEngine { it.bid }.winner(ads) == ads.first())
+    },
+    "First candidate wins a tie" to {
+        val ads = listOf("a", "b", "c").map { Ad(it, 1.0, 0.1) }
+        check(RankingEngine { if (it.id == "a") -2.0 else -1.0 }.winner(ads) == ads[1])
+    },
+    "No candidates" to {
+        check(RankingEngine { error("unexpected score") }.winner(emptyList()) == null)
+    }
 )

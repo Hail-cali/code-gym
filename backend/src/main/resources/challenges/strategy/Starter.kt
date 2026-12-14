@@ -1,11 +1,7 @@
-data class Ad(val type: String, val bid: Double, val ctr: Double)
+data class Ad(val id: String, val bid: Double, val ctr: Double)
 
-fun interface RankingStrategy {
-    fun score(ad: Ad): Double
+fun expectedRevenue(ad: Ad): Double = TODO()
+
+class RankingEngine(private val score: (Ad) -> Double) {
+    fun winner(candidates: List<Ad>): Ad? = TODO()
 }
-
-class RankingEngine(private val strategies: Map<String, RankingStrategy>) {
-    fun score(ad: Ad): Double = TODO()
-}
-
-fun defaultStrategies(): Map<String, RankingStrategy> = TODO()
