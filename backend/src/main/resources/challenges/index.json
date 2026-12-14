@@ -1,87 +1,101 @@
 [
   {
     "id": "strategy",
-    "title": "Ad Ranking",
+    "title": "광고 낙찰자 선택",
     "pattern": "Strategy",
     "minutes": 10,
-    "description": "광고 과금 유형별 점수를 계산하는 확장 가능한 랭킹 엔진을 구현하세요.",
+    "description": "같은 후보 목록에 예상 수익 정책과 입찰가 정책을 번갈아 적용하세요. 선택 알고리즘은 공유합니다.",
     "requirements": [
-      "CPC 점수는 bid × CTR",
-      "CPM 점수는 bid / 1000",
-      "미지원 타입은 IllegalArgumentException",
-      "새 전략을 엔진 수정 없이 등록"
+      "expectedRevenue는 bid × ctr 반환",
+      "주입한 점수가 가장 높은 후보를 선택하고 동점이면 첫 후보 반환",
+      "점수는 유한한 실수이며 음수도 가능. 빈 목록은 null 반환"
     ],
-    "notes": "전략을 생성자에서 주입하고 타입별로 조회합니다. 단순 분기만으로 충분한 경우 전략 객체를 남용하지 않습니다.",
-    "hint": "점수 계산식과 전략을 선택하는 책임을 나눠 보세요. CPA가 추가될 때 어떤 코드만 바뀌어야 할까요?",
+    "notes": "동작 하나만 교체하므로 (Ad) -> Double을 주입합니다. RankingEngine(::expectedRevenue)와 RankingEngine { it.bid }를 비교해 보세요. maxByOrNull은 동점과 빈 목록까지 처리합니다. 점수 함수는 호출 횟수에 의존하지 않는 순수 함수로 둡니다.",
+    "hint": "목록에서 최대 원소를 구할 때 비교 기준을 함수로 받을 수 있을까요?",
     "category": "PATTERN",
     "difficulty": "BEGINNER"
   },
   {
     "id": "decorator",
-    "title": "Notification Metrics",
+    "title": "알림 성공 계측",
     "pattern": "Decorator",
     "minutes": 10,
     "description": "기존 알림 발송기의 동작을 변경하지 않고 성공 횟수를 기록하세요.",
     "requirements": [
-      "성공한 전송만 기록",
-      "원래 발송기에 정확히 한 번 위임",
-      "예외는 호출자에게 전파"
+      "메시지를 그대로 한 번 전송하고 정상 반환 직후 onSuccess를 한 번 호출",
+      "전송 예외는 그대로 전파하고 성공 기록 생략",
+      "여러 겹으로 감싸면 안쪽부터 기록. 기록 함수는 실패하지 않는다고 가정"
     ],
-    "notes": "Kotlin 인터페이스 합성으로 기능을 독립적으로 추가합니다. 계측 실패 정책은 별도 문제로 다룹니다.",
+    "notes": "같은 Sender를 구현하면 호출부를 유지하면서 계측을 겹칠 수 있습니다. 예외가 나면 다음 문장이 실행되지 않으므로 두 호출의 순서만으로 성공 조건을 표현할 수 있습니다.",
     "hint": "위임한 send가 예외를 던질 때 실행되지 않아야 하는 코드는 무엇인가요?",
     "category": "PATTERN",
     "difficulty": "BEGINNER"
   },
   {
-    "id": "pipeline",
-    "title": "Candidate Pipeline",
-    "pattern": "Pipeline / Railway",
-    "minutes": 10,
-    "description": "광고 후보 필터링 중 탈락한 요청에 대해 이후 단계를 실행하지 않는 파이프라인을 구현하세요.",
-    "requirements": [
-      "Alive 결과에 다음 단계 적용",
-      "Dropped 이유 유지",
-      "실패 후 다음 단계 실행 금지",
-      "타입 변환 지원"
-    ],
-    "notes": "sealed interface와 제네릭을 이용하면 성공/탈락 분기를 컴파일 시점에 표현할 수 있습니다. 예외 처리 정책은 명시적으로 별도 정의합니다.",
-    "hint": "Dropped는 Outcome<Nothing>입니다. out T 덕분에 변환 없이 그대로 반환할 수 있어요.",
-    "category": "PATTERN",
-    "difficulty": "INTERMEDIATE"
-  },
-  {
     "id": "registry",
-    "title": "Event Handler Registry",
-    "pattern": "Registry / Dependency Injection",
+    "title": "이벤트 핸들러 등록",
+    "pattern": "Registry",
     "minutes": 10,
     "description": "이벤트 종류에 맞는 핸들러를 등록하고 라우팅하세요.",
     "requirements": [
-      "종류별 핸들러 선택",
+      "생성 시 등록 목록을 복사해 두고 요청한 타입에만 payload를 한 번 전달해 결과 반환",
       "중복 타입 등록 시 IllegalArgumentException",
       "미등록 타입은 IllegalArgumentException",
       "핸들러 예외 전파"
     ],
-    "notes": "등록 시 중복을 검증하고 조회 시 명시적으로 오류를 처리합니다. Spring에서는 List<Handler>를 생성자 주입할 수 있습니다.",
+    "notes": "associateBy는 중복 키의 마지막 값만 남깁니다. 생성 시 크기를 비교하면 설정 오류를 첫 이벤트 전에 발견할 수 있습니다. requireNotNull로 잘못된 호출과 핸들러 내부 실패를 구분합니다.",
     "hint": "associateBy는 같은 키를 덮어씁니다. 원본과 맵의 크기가 다르면 무엇을 알 수 있을까요?",
     "category": "PATTERN",
     "difficulty": "INTERMEDIATE"
   },
   {
     "id": "hexagonal",
-    "title": "Reward Settlement",
+    "title": "리워드 원장 연동",
     "pattern": "Ports & Adapters",
-    "minutes": 10,
-    "description": "외부 저장소와 분리된 리워드 적립 유스케이스를 구현하세요.",
+    "minutes": 20,
+    "description": "리워드 서비스가 외부 원장의 요청·응답 형식에 의존하지 않도록 서비스와 어댑터를 구현하세요.",
     "requirements": [
-      "양수만 허용",
-      "저장소 포트를 통해 적립",
-      "저장소가 반환한 잔액 반환",
-      "잘못된 금액은 저장소 미호출"
+      "RewardService는 amount가 0 이하이면 포트 호출 전에 IllegalArgumentException 발생",
+      "그 외에는 RewardPort에 userId와 amount를 한 번 전달하고 반환된 잔액 사용",
+      "LedgerAdapter는 userId를 account로, amount를 delta로 변환해 post를 한 번 호출하고 balance 반환",
+      "외부 예외는 재시도 없이 그대로 전파"
     ],
-    "notes": "유스케이스는 인프라 구현 대신 포트에 의존합니다. 실제 분산 정산에서는 멱등 키와 트랜잭션을 추가해야 합니다. 이 문제는 포트 분리만 다룹니다.",
-    "hint": "금액 검증은 외부 호출 전에 끝내고, 잔액 계산은 포트 구현에 맡겨 보세요.",
+    "notes": "서비스는 적립 가능 여부를 결정하고 어댑터는 외부 DTO를 변환합니다. LedgerReply의 스키마가 바뀌면 어느 코드만 수정하면 될까요? 쓰기 작업의 재시도는 중복 적립 방지 정책이 있을 때 도입합니다.",
+    "hint": "가짜 포트로 서비스만 실행할 때 원장 타입이 필요한지 확인하세요.",
     "category": "PATTERN",
-    "difficulty": "BEGINNER"
+    "difficulty": "INTERMEDIATE"
+  },
+  {
+    "id": "quote",
+    "category": "PATTERN",
+    "difficulty": "INTERMEDIATE",
+    "minutes": 15,
+    "title": "시세 조회와 파싱",
+    "pattern": "Result Pipeline",
+    "description": "동기 시세 API의 조회와 디코딩을 하나의 Result<Long>으로 연결하세요.",
+    "requirements": [
+      "fetch(symbol)의 문자열을 decode에 한 번 전달하고 성공값 반환",
+      "각 단계의 Exception은 원본을 Result.failure에 담고 이후 단계 생략",
+      "Exception이 아닌 Throwable은 그대로 던지기"
+    ],
+    "hint": "map의 변환 함수가 예외를 던지면 그 예외는 어디로 갈까요?",
+    "notes": "runCatching으로 조회를 감싸고 mapCatching으로 디코딩 실패까지 결과로 전달합니다. 둘 다 Throwable을 잡으므로 onFailure에서 Error 등을 다시 던집니다. 이 예제는 동기 호출용입니다. 코루틴에서는 취소 예외도 다시 던져야 합니다."
+  },
+  {
+    "id": "pipeline",
+    "title": "광고 예산 예약",
+    "pattern": "Typed Pipeline",
+    "minutes": 20,
+    "description": "후보 ID로 예산을 조회하고 예약하세요. 후보 탈락은 사유가 있는 정상적인 비즈니스 결과입니다.",
+    "requirements": [
+      "then은 Alive의 값을 다음 단계에 한 번 전달하고 반환 타입 변경 허용",
+      "Dropped는 사유를 보존하고 이후 단계 생략",
+      "selectCandidate는 lookup(id)를 한 번 실행하고 성공한 경우에만 reserve를 한 번 호출해 결과 반환"
+    ],
+    "notes": "sealed interface와 else 없는 when으로 모든 결과를 처리합니다. out T와 Nothing 덕분에 Dropped는 다음 단계의 타입이 바뀌어도 그대로 반환할 수 있습니다. then에 분기를 모으면 호출부에는 단계 순서만 남습니다.",
+    "hint": "두 단계가 모두 Outcome을 반환합니다. 결과를 중첩하지 않고 연결하려면 어떻게 해야 할까요?",
+    "category": "PATTERN",
+    "difficulty": "INTERMEDIATE"
   },
   {
     "id": "cache-aside",

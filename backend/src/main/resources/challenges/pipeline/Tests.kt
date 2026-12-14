@@ -1,5 +1,24 @@
 fun main() = suite(
-    "Transform value" to { check(Outcome.Alive(2).then { Outcome.Alive(it.toString()) } == Outcome.Alive("2")) },
-    "Short circuit" to { var calls = 0; val dropped: Outcome<Int> = Outcome.Dropped("inactive"); check(dropped.then { calls++; Outcome.Alive(it) } == dropped && calls == 0) },
-    "Drop in middle" to { val result: Outcome<Int> = Outcome.Alive(1).then<Int, Int> { Outcome.Dropped("budget") }.then { error("must not run") }; check(result == Outcome.Dropped("budget")) }
+    "Transform across types" to {
+        var calls = 0
+        val result = Outcome.Alive(2).then { calls++; Outcome.Alive(it.toString()) }
+        check(result == Outcome.Alive("2") && calls == 1)
+    },
+    "Skip remaining stages" to {
+        val dropped: Outcome<Int> = Outcome.Dropped("inactive")
+        check(dropped.then<Int, String> { error("unexpected stage") } == dropped)
+        check(selectCandidate("a", { dropped }, { error("unexpected reservation") }) == dropped)
+    },
+    "Reserve with lookup result" to {
+        val events = mutableListOf<String>()
+        val result = selectCandidate("ad", { events.add(it); Outcome.Alive(7) }, {
+            events.add("reserve $it")
+            Outcome.Alive("ok")
+        })
+        check(events == listOf("ad", "reserve 7") && result == Outcome.Alive("ok"))
+    },
+    "Keep reservation rejection" to {
+        val result = selectCandidate("a", { Outcome.Alive(1) }, { Outcome.Dropped("budget") })
+        check(result == Outcome.Dropped("budget"))
+    }
 )
