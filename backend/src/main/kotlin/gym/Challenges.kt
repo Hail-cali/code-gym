@@ -13,7 +13,8 @@ data class Challenge(
     val description: String,
     val requirements: List<String>,
     val notes: String,
-    val hint: String = ""
+    val hint: String = "",
+    val revision: Int = 1
 ) {
     init {
         require(id.matches(Regex("[a-z][a-z0-9-]*"))) { "Invalid challenge ID: $id" }

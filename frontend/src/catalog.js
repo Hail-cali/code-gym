@@ -22,3 +22,7 @@ export function nextChallenge(list, id, passed) {
     (c) => !passed[c.id],
   );
 }
+
+export function progressKey({ id, revision = 1 }) {
+  return revision === 1 ? id : `${id}:v${revision}`;
+}

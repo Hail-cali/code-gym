@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { filterChallenges, nextChallenge } from "./catalog.js";
+import { filterChallenges, nextChallenge, progressKey } from "./catalog.js";
 async function api(path, options) {
   const response = await fetch("/api/challenges" + path, options);
   if (!response.ok) throw new Error(`API error (${response.status})`);
@@ -27,13 +27,16 @@ export function usePractice() {
     [solution, setSolution] = useState(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const [passed, setPassed] = useState(() => {
+  const [history, setHistory] = useState(() => {
     try {
       return JSON.parse(load("gym:passed", "{}")) || {};
     } catch {
       return {};
     }
   });
+  const passed = Object.fromEntries(
+    list.map((item) => [item.id, history[progressKey(item)]]),
+  );
   useEffect(() => {
     let active = true;
     api("")
@@ -59,7 +62,7 @@ export function usePractice() {
       .then((data) => {
         if (active) {
           setExercise(data);
-          setSource(load("gym:draft:" + id, data.starter));
+          setSource(load("gym:draft:" + progressKey(data.challenge), data.starter));
         }
       })
       .catch((e) => active && setError(e.message));
@@ -70,7 +73,7 @@ export function usePractice() {
   function edit(value) {
     const next = value ?? "";
     setSource(next);
-    save("gym:draft:" + id, next);
+    save("gym:draft:" + progressKey(exercise.challenge), next);
     setResult(null);
   }
   async function run() {
@@ -85,8 +88,8 @@ export function usePractice() {
       });
       setResult(data);
       if (data.status === "PASSED") {
-        const next = { ...passed, [id]: true };
-        setPassed(next);
+        const next = { ...history, [progressKey(exercise.challenge)]: true };
+        setHistory(next);
         save("gym:passed", JSON.stringify(next));
       }
     } catch (e) {
