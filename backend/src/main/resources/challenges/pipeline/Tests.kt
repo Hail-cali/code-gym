@@ -1,4 +1,10 @@
 fun main() = suite(
+    "Do not rewrite lookup results" to {
+        for (value in listOf(0, -1, 42)) {
+            val result = selectCandidate("id", { Outcome.Alive(value) }, { Outcome.Alive("v$it") })
+            check(result == Outcome.Alive("v$value"))
+        }
+    },
     "Transform across types" to {
         var calls = 0
         val result = Outcome.Alive(2).then { calls++; Outcome.Alive(it.toString()) }
